@@ -1,0 +1,55 @@
+name: IEUM Notarize Release Files
+description: Notarize release files on IEUM Chain with a post-quantum (ML-DSA) signature and get a verifiable certificate for each file.
+author: c4ei
+branding:
+  icon: shield
+  color: green
+inputs:
+  api-key:
+    description: IEUM proof API key (ipk_...). Store it as a repository secret.
+    required: true
+  files:
+    description: Files to notarize. Newline- or space-separated paths or glob patterns (e.g. "dist/*" or "**/*.zip").
+    required: true
+  label-prefix:
+    description: Optional text put in front of each file label (for example the tag name).
+    required: false
+    default: ''
+  output:
+    description: Path of the JSON file to write with the results (hashes, certificate URLs, transaction).
+    required: false
+    default: ieum-notarization.json
+  api-url:
+    description: IEUM proof API base URL.
+    required: false
+    default: https://iem.aah.name
+  wait-seconds:
+    description: How long to wait for the transaction to be confirmed.
+    required: false
+    default: '60'
+outputs:
+  batch-id:
+    description: Notarization batch ID.
+    value: ${{ steps.notarize.outputs.batch-id }}
+  tx-hash:
+    description: IEUM Chain transaction hash.
+    value: ${{ steps.notarize.outputs.tx-hash }}
+  status:
+    description: Final status (confirmed, sent or failed).
+    value: ${{ steps.notarize.outputs.status }}
+  result-file:
+    description: Path of the JSON result file.
+    value: ${{ steps.notarize.outputs.result-file }}
+runs:
+  using: composite
+  steps:
+    - id: notarize
+      shell: bash
+      env:
+        IEUM_API_KEY: ${{ inputs.api-key }}
+        IEUM_FILES: ${{ inputs.files }}
+        IEUM_LABEL_PREFIX: ${{ inputs.label-prefix }}
+        IEUM_OUTPUT: ${{ inputs.output }}
+        IEUM_API_URL: ${{ inputs.api-url }}
+        IEUM_WAIT: ${{ inputs.wait-seconds }}
+      run: bash "${{ github.action_path }}/notarize.sh"

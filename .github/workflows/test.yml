@@ -1,0 +1,12 @@
+name: test
+on: [push, pull_request]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n notarize.sh
+      - name: Rejects a missing key without calling the API
+        run: |
+          set +e; echo hi > a.txt
+          IEUM_API_KEY=nope IEUM_FILES=a.txt bash notarize.sh; test $? -ne 0
